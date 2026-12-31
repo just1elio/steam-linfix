@@ -15,7 +15,7 @@ node --check < backend/menu-addition.js
 for f in backend/*.lua; do luac -p "$f"; done
 for engine in lua luajit; do
     mkdir "$work/$engine"
-    "$engine" tests/check.lua "$work/$engine"
+    "$engine" tests/check.lua "$work/$engine" "$@"
 done
 cp tests/update.py "$work/mock.py"
 cp -r backend installer *.sh *.md LICENSE "$work/source/"

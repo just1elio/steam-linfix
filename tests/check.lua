@@ -161,3 +161,64 @@ local called=false
 host.on_tick(2,{set_launch_options=function() called=true end})
 assert(not called and health(1)=="file")
 print("RPC checks passed")
+
+-- A release change updates the bundled copy, never a user's own copy.
+os.rename = rename
+u.set_data_root(root.."/upgrade")
+local function bundled(bytes)
+    write("defaults/fix.so",bytes)
+    write("defaults/defaults.json",json.encode{files={"fix.so"},line="DEFAULT=1 %command%"})
+end
+local function saved(slot)
+    return read("upgrade/userfix_files/"..slot.."/fix.so")
+end
+bundled("a")
+assert(u.seed())
+assert(u.change{action="line",slot="all",line="CUSTOM=1 %command%"})
+assert(u.change{action="split",split=true})
+assert(u.change{action="disable",disabled=true})
+-- An explicit upload that is byte-identical to the old default is still custom.
+assert(u.change{action="upload",slot="spacewar",name="fix.so",data="YQ=="})
+assert(u.change{action="upload",slot="all",name="extra",data="Yg=="})
+assert(u.change{action="clear",slot="luatools",name="fix.so"})
+bundled("b")
+os.rename=function(a,b)
+    if b==root.."/upgrade/userfix.json" then return nil end
+    return rename(a,b)
+end
+assert(not u.seed())
+os.rename=rename
+assert(saved("all")=="a")
+assert(u.seed() and u.seed())
+assert(saved("all")=="b" and saved("spacewar")=="a")
+assert(read("upgrade/userfix_files/all/extra")=="b")
+local cfg=u.get_config()
+assert(cfg.disabled and cfg.split and cfg.all.line=="CUSTOM=1 %command%")
+assert(#cfg.luatools.files==0 and not io.open(root.."/upgrade/userfix_files/luatools/fix.so","rb"))
+assert(u.change{action="defaults"})
+assert(u.change{action="split",split=true})
+write("upgrade/userfix_files/luatools/fix.so","manual")
+write("fix.so","b")
+assert(u.change{action="path",slot="spacewar",path=root.."/fix.so"})
+assert(u.apply_file(3,"luatools",root.."/game"))
+bundled("c")
+assert(u.seed())
+assert(saved("all")=="c" and saved("luatools")=="manual" and saved("spacewar")=="b")
+assert(read("game/fix.so")=="manual")
+assert(u.remove_files(3,root.."/game"))
+assert(u.change{action="split",split=false})
+assert(u.apply_file(3,"luatools",root.."/game"))
+assert(read("game/fix.so")=="c")
+-- An old configuration has no bundledHash. Unknown content must be preserved.
+write("upgrade/userfix.json",json.encode{all={files={{fileName="fix.so",sourcePath=""}},line="keep"}})
+bundled("d")
+assert(u.seed() and saved("all")=="c")
+if arg[2] then
+    local file=assert(io.open(arg[2],"rb"))
+    write("upgrade/userfix_files/all/fix.so",file:read("*a"))
+    file:close()
+    assert(u.seed() and saved("all")=="d")
+    assert(u.get_config().all.line=="keep")
+    print("v1.0.0 migration passed")
+end
+print("Bundled and custom file checks passed")
