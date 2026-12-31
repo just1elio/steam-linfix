@@ -94,7 +94,10 @@ function userfix.get_config()
         local files = {}
         for _, f in ipairs(list) do
             if type(f) == "table" and safe_name(f.fileName) then
-                files[#files + 1] = { fileName = f.fileName, sourcePath = tostring(f.sourcePath or "") }
+                files[#files + 1] = {
+                    fileName = f.fileName, sourcePath = tostring(f.sourcePath or ""),
+                    bundledHash = f.bundledHash
+                }
             end
         end
         config[slot] = { files = files, line = tostring(saved.line or "") }
@@ -113,7 +116,7 @@ local function find_file(files, name)
 end
 
 -- Keep a copy of one file in the slot; the same name replaces the old copy.
-local function store_file(config, slot, name, data, source)
+local function store_file(config, slot, name, data, source, bundledHash)
     name = safe_name(name)
     if not name then return false, "invalid_name" end
     if type(data) ~= "string" then return false, "unreadable_file" end
@@ -123,7 +126,9 @@ local function store_file(config, slot, name, data, source)
         return false, "write_failed"
     end
     local files = config[slot].files
-    files[find_file(files, name) or #files + 1] = { fileName = name, sourcePath = source or "" }
+    files[find_file(files, name) or #files + 1] = {
+        fileName = name, sourcePath = source or "", bundledHash = bundledHash
+    }
     return true
 end
 
@@ -187,6 +192,17 @@ end
 
 function userfix.has_defaults() return default_settings() ~= nil end
 
+-- Version 1.0.0 had no origin field. Only its exact shipped bytes qualify.
+local LEGACY_HASH = "8e2bf1388069d44a8aac5e8291249782fd84759ecd3a90156264b91ebc02405d"
+local function checksum(path)
+    local pipe = io.popen("sha256sum < " .. quote(path))
+    if not pipe then return nil end
+    local line = pipe:read("*l")
+    pipe:close()
+    local hash = line and line:match("^(%x+)%s")
+    if hash and #hash == 64 then return hash end
+end
+
 -- Put every setting back to the shipped one.
 local function apply_defaults(config)
     local defaults = default_settings()
@@ -203,6 +219,8 @@ local function apply_defaults(config)
     config.disabled = false
     config.split = defaults.split
     config.all.line = defaults.line
+    local hash = data["fix.so"] and checksum(defaults_root .. "/fix.so")
+    if data["fix.so"] and not hash then return false, "unreadable_file" end
     local slots = { "all" }
     if defaults.split then
         for _, kind in ipairs(KINDS) do
@@ -212,17 +230,12 @@ local function apply_defaults(config)
     end
     for _, slot in ipairs(slots) do
         for _, name in ipairs(defaults.files) do
-            local ok, err = store_file(config, slot, name, data[name])
+            local ok, err = store_file(config, slot, name, data[name], nil,
+                name == "fix.so" and hash or nil)
             if not ok then return false, err end
         end
     end
     return true
-end
-
--- A first start gets the defaults; anything the player saved is left alone.
-function userfix.seed()
-    if read_file(data_path("userfix.json")) or not default_settings() then return true end
-    return userfix.change({ action = "defaults" })
 end
 
 -- change = { action = "split"|"disable"|"line"|"path"|"upload"|"clear"|"defaults", slot, ... }
@@ -246,7 +259,7 @@ local function change_config(change)
                     target.line = shared.line
                     for _, f in ipairs(shared.files) do
                         local ok, err = store_file(config, kind, f.fileName,
-                            read_file(slot_file("all", f.fileName)), f.sourcePath)
+                            read_file(slot_file("all", f.fileName)), f.sourcePath, f.bundledHash)
                         if not ok then return false, err end
                     end
                 end
@@ -269,13 +282,13 @@ local function change_config(change)
         local kept = not data and at and config[slot].files[at].sourcePath == path
             and read_file(slot_file(slot, name))
         if not kept then
-            local ok, err = store_file(config, slot, name, data, path)
+            local ok, err = store_file(config, slot, name, data, path, "custom")
             if not ok then return false, err end
         end
     elseif action == "upload" then
         local text = tostring(change.data or "")
         if #text > math.ceil(MAX_FILE_BYTES / 3) * 4 then return false, "file_too_large" end
-        local ok, err = store_file(config, slot, change.name, decode_base64(text))
+        local ok, err = store_file(config, slot, change.name, decode_base64(text), nil, "custom")
         if not ok then return false, err end
     elseif action == "clear" then
         local at = change.name and find_file(config[slot].files, change.name)
@@ -294,19 +307,17 @@ local function change_config(change)
 end
 
 -- Stage file changes together. Keep the old directory until settings are durable.
-function userfix.change(change)
-    if type(change) ~= "table" or change.action == "line" or change.action == "disable"
-        or (change.action == "split" and not change.split) then return change_config(change) end
+local function commit_files(reset, apply)
     local live = files_root()
     local old, stage = live .. ".previous", live .. ".stage"
     if not mkdir(data_path("")) or run("test -e " .. quote(old))
         or not run("rm -rf -- " .. quote(stage)) then return false, "write_failed" end
     local exists = run("test -d " .. quote(live))
-    if exists and change.action ~= "defaults" then
+    if exists and not reset then
         if not run("cp -a -- " .. quote(live) .. " " .. quote(stage)) then return false, "write_failed" end
     elseif not mkdir(stage) then return false, "write_failed" end
     staging = stage
-    local called, ok, config = pcall(change_config, change)
+    local called, ok, config = pcall(apply)
     staging = nil
     if not called or not ok then
         run("rm -rf -- " .. quote(stage))
@@ -323,6 +334,57 @@ function userfix.change(change)
     end
     if exists then os.rename(old, live) end
     return false, "write_failed"
+end
+
+function userfix.change(change)
+    if type(change) ~= "table" or change.action == "line" or change.action == "disable"
+        or (change.action == "split" and not change.split) then return change_config(change) end
+    return commit_files(change.action == "defaults", function() return change_config(change) end)
+end
+
+-- Run on startup for both manual and installer upgrades. Never seed deleted
+-- entries, follow source paths, or rewrite files already copied into games.
+function userfix.seed()
+    local defaults = default_settings()
+    if not defaults then return true end
+    local raw, errno = read_file(data_path("userfix.json"))
+    if not raw then
+        if errno ~= 2 then return false end
+        return userfix.change({ action = "defaults" })
+    end
+    local config, pending = userfix.get_config(), {}
+    local bundled = false
+    for _, name in ipairs(defaults.files) do
+        if name == "fix.so" then bundled = true end
+    end
+    if not bundled then return true end
+    local path = defaults_root .. "/fix.so"
+    local data = read_file(path)
+    if not data or #data == 0 or #data > MAX_FILE_BYTES then return false end
+    local hash = checksum(path)
+    if not hash then return false end
+    for slot in pairs(SLOTS) do
+        local files = config[slot].files
+        local at = find_file(files, "fix.so")
+        local entry = at and files[at]
+        if entry and entry.sourcePath == "" and entry.bundledHash ~= "custom"
+            and entry.bundledHash ~= hash then
+            local saved = slot_file(slot, "fix.so")
+            local expected = entry.bundledHash or LEGACY_HASH
+            if run("test -f " .. quote(saved) .. " && test ! -L " .. quote(saved))
+                and checksum(saved) == expected then
+                pending[slot] = true
+            end
+        end
+    end
+    if not next(pending) then return true end
+    return commit_files(false, function()
+        for slot in pairs(pending) do
+            local ok, err = store_file(config, slot, "fix.so", data, nil, hash)
+            if not ok then return false, err end
+        end
+        return true, config
+    end)
 end
 
 -- Copy again from where each file came, when it is still there.
