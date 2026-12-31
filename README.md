@@ -1,8 +1,10 @@
 # 🐧 Steam LinFix
 
+[🇸🇦 العربية](README.ar.md)
+
 Both the installer and the manual package include `fix.so` and its launch options. Install Steam LinFix and apply a fix from the LuaTools Fixes Menu. Steam LinFix handles the rest.
 
-by Elio · [🇸🇦 العربية](README.ar.md)
+by Elio
 
 > [!CAUTION]
 > - Don't use `fix.so` in any game with anti-cheat: you risk a ban.
@@ -161,11 +163,11 @@ They are applied on the first start, and **Restore defaults** brings them back.
 ## 🤝 Credits
 
 - Steam LinFix is made by **Elio**.
-- [yesyes0649](https://github.com/yesyes0649) developed the bundled `fix.so` as part of [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - Moral support: **Vi**. Strictly moral, not a single line of code.
 
 Our tool runs on top of other developers' tools, and the credit is theirs:
 
+- [yesyes0649](https://github.com/yesyes0649) developed the bundled `fix.so` as part of [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - [Lumen](https://github.com/swwayps/lumen) and [slsteam-moon](https://github.com/swwayps/slsteam-moon)
 - [LuaTools for Linux](https://github.com/swwayps/luatools-moon), a fork of ltsteamplugin by piqseu, originally by madoiscool
 - [SLSsteam](https://github.com/AceSLS/SLSsteam) by AceSLS

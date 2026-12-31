@@ -1,12 +1,19 @@
 # 🐧 Steam LinFix
 
+[🇬🇧 English](README.md)
+
 ملف `fix.so` وسطر تشغيله جاهزين مع الإضافة، سواء ثبتّها بالمثبّت أو يدويًا. كل اللي عليك تثبّتها وتسوي **Fix** من قائمة الإصلاحات في LuaTools، وإذا سويت **Unfix** ينشالون.
 
-بواسطة Elio · [🇬🇧 English](README.md)
+بواسطة Elio
 
-> [!CAUTION]
+<div dir="rtl">
+
+> **🚨 انتبه قبل الاستخدام**
+>
 > - لا تستخدم ملف `fix.so` في أي لعبة فيها حماية من الغش (Anti Cheat)، ممكن تنحظر.
 > - مو مضمون يشتغل 100% على كل الألعاب.
+
+</div>
 
 ![Steam LinFix في قائمة الإصلاحات](docs/demo.gif)
 
@@ -18,12 +25,16 @@
 
 المثبّت والتحديثات وإدارة الملفات والنسخ الاحتياطية وخيارات التشغيل كلها مكتوبة بـ Rust. الإضافة تستخدم Lua عشان تتواصل مع Lumen وJavaScript عشان تعرض الإعدادات داخل ستيم.
 
+<div dir="rtl" align="right">
+
 | نسخة v1.1.0 على لينكس x86_64 | القياس |
-|---|---:|
+|---:|:---|
 | حجم تحميل المثبّت | 371 KiB |
 | حجم محرّك Rust بعد فك الضغط | 665 KiB |
 | تشغيل المحرّك ودمج سطر تشغيل واحد | 0.69 ملّي ثانية |
 | أعلى استهلاك للذاكرة في نفس الاختبار | 2.9 MiB |
+
+</div>
 
 قست الوقت على 31 محاولة بعد تشغيل تجريبي وأخذت القيمة اللي بالنص. القياس يخص محرّك Rust بس، وما يشمل ستيم أو فتح الواجهة أو التحميل من GitHub. [كود الاختبار](installer/examples/measure.rs)
 
@@ -132,8 +143,13 @@ LD_AUDIT=./fix.so %command%
 - سطر التشغيل وباقي ملفاتك وإعداداتك ما تتغيّر. وإذا فاصل إعدادات LuaTools Fixes وSpacewar، كل واحد يتحدّث لحاله.
 - الألعاب اللي سويت لها **Fix** من قبل بتبقى على نسختها. عشان تستخدم الملف الجديد في لعبة، سو لها **Unfix** وبعدها **Fix**.
 
-> [!WARNING]
+<div dir="rtl">
+
+> **⚠️ تنبيه قبل استعادة الإعدادات الافتراضية**
+>
 > إذا تبي ترجع كل شي للإعدادات اللي تجي مع الإصدار الحالي، اضغط **Restore defaults** وأكّد اختيارك. هالخيار يشيل الملفات اللي أضفتها داخل الإضافة ويرجّع سطر التشغيل الافتراضي.
+
+</div>
 
 ## 🗑️ الإزالة
 
@@ -162,11 +178,11 @@ LD_AUDIT=./fix.so %command%
 ## 🤝 الكريدت
 
 - من تطوير **Elio**.
-- ملف `fix.so` اللي يجي مع الإضافة من تطوير [yesyes0649](https://github.com/yesyes0649)، صاحب مشروع [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - دعم معنوي: **Vi**. معنوي بس، ولا سطر كود.
 
 وأداتنا تشتغل على أدوات مطورين ثانيين، ولهم الفضل:
 
+- ملف `fix.so` من تطوير [yesyes0649](https://github.com/yesyes0649)، صاحب مشروع [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - أدوات [Lumen](https://github.com/swwayps/lumen) و [slsteam-moon](https://github.com/swwayps/slsteam-moon)
 - أداة [LuaTools for Linux](https://github.com/swwayps/luatools-moon)، المبنية على ltsteamplugin من piqseu، وأصلها من madoiscool
 - أداة [SLSsteam](https://github.com/AceSLS/SLSsteam) من AceSLS
