@@ -1,0 +1,6 @@
+# personal settings, backups and fix files never belong in the repository
+data/
+*.so
+*.backup
+defaults/
+dist/
