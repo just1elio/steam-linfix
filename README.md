@@ -161,6 +161,7 @@ They are applied on the first start, and **Restore defaults** brings them back.
 ## 🤝 Credits
 
 - Steam LinFix is made by **Elio**.
+- [yesyes0649](https://github.com/yesyes0649) developed the bundled `fix.so` as part of [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - Moral support: **Vi**. Strictly moral, not a single line of code.
 
 Our tool runs on top of other developers' tools, and the credit is theirs:

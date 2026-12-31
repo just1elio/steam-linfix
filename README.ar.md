@@ -162,6 +162,7 @@ LD_AUDIT=./fix.so %command%
 ## 🤝 الكريدت
 
 - من تطوير **Elio**.
+- ملف `fix.so` اللي يجي مع الإضافة من تطوير [yesyes0649](https://github.com/yesyes0649)، صاحب مشروع [steamnetsock-patch](https://github.com/yesyes0649/steamnetsock-patch).
 - دعم معنوي: **Vi**. معنوي بس، ولا سطر كود.
 
 وأداتنا تشتغل على أدوات مطورين ثانيين، ولهم الفضل:
