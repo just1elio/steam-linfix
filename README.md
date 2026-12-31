@@ -102,7 +102,16 @@ Try **Update** if the tile disappears after a Steam or slsteam-moon update. Repa
 
 If your installer predates automatic downloads, get the [new installer](https://github.com/just1elio/steam-linfix/releases/latest) once and keep it for future updates.
 
-Updates preserve your settings. To use the file and launch options bundled with the new release, open **Steam LinFix** and press **Restore defaults** twice to confirm. This replaces your custom files and settings in the add-on.
+### What happens to `fix.so` after an update?
+
+Starting with **v1.0.1**, Steam LinFix checks for a new bundled `fix.so` the first time you start Steam after **Update**. If you use the bundled file, your saved copy updates automatically. You don’t need **Restore defaults**.
+
+- Your own copy of `fix.so` stays in place. If you removed it from settings, it stays removed.
+- Your launch options, other files and settings stay intact. Separate LuaTools Fixes and Spacewar settings are handled independently.
+- Games you already fixed keep their existing copies. To use the new file in a game, select **Unfix** and then apply **Fix** again.
+
+> [!WARNING]
+> Only choose **Restore defaults** if you want to reset all settings. Confirming removes your custom files from the add-on and resets your launch options to the bundled defaults.
 
 ## Uninstall
 

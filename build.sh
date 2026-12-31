@@ -13,7 +13,7 @@ pack_defaults() {
     elif [ -f defaults/fix.so ]; then
         mkdir "$1/defaults"
         cp defaults/fix.so "$1/defaults/"
-        printf '%s\n' '{"files":["fix.so"],"line":"LD_AUDIT=./fix.so %command%"}' > "$1/defaults/defaults.json"
+        printf '%s\n' '{"version":"v1.0.1","files":["fix.so"],"line":"LD_AUDIT=./fix.so %command%"}' > "$1/defaults/defaults.json"
     fi
 }
 {
