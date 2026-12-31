@@ -1,18 +1,4 @@
--- A small in-memory codec isolates state snapshots from the runtime JSON module.
-local snapshots = {}
-local function clone(t)
-    if type(t) ~= "table" then return t end
-    local copy = {}
-    for k,v in pairs(t) do copy[k] = clone(v) end
-    return copy
-end
-package.loaded.json = {
-    encode = function(t)
-        snapshots[#snapshots+1] = clone(t)
-        return tostring(#snapshots)
-    end,
-    decode = function(k) return clone(assert(snapshots[tonumber(k)])) end
-}
+package.loaded.json=dofile("tests/json.lua")
 local u = require("userfix")
 local root = arg[1]
 u.set_data_root(root)
@@ -32,6 +18,8 @@ local function shell(cmd)
     assert(ok == true or ok == 0)
 end
 shell("mkdir game defaults")
+u.set_defaults_root(root.."/defaults")
+shell("cp '"..assert(os.getenv("LINFIX_BINARY")).."' defaults/linfix")
 write("game/test","original")
 write("game/test.userfix-tmp","unrelated")
 shell("chmod 751 game/test")
@@ -47,32 +35,25 @@ upload("YQ==")
 assert(apply())
 assert(read("game/test")=="a")
 upload("Yg==")
-local rename = os.rename
-os.rename = function(a,b)
-    if b == root.."/game/test" then return nil end
-    return rename(a,b)
-end
+shell("mkdir userfix_backups/1/test.next")
 assert(not apply())
-os.rename = rename
+shell("rmdir userfix_backups/1/test.next")
 assert(u.remove_files(1,root.."/game"))
 assert(read("game/test")=="original" and read("game/test.userfix-tmp")=="unrelated")
 shell('test "$(stat -c %a game/test)" = 751')
 assert(apply())
 local marker = root.."/userfix_backups/1/test.ours"
-assert(rename(marker,marker..".hidden"))
+assert(os.rename(marker,marker..".hidden"))
 assert(not u.remove_files(1,root.."/game"))
 assert(read("userfix_backups/1/test.orig")=="original")
-assert(rename(marker..".hidden",marker))
+assert(os.rename(marker..".hidden",marker))
 assert(u.remove_files(1,root.."/game"))
 u.set_defaults_root(root.."/defaults")
 write("defaults/defaults.json",package.loaded.json.encode{files={"test"},line="TEST=1 %command%"})
 write("defaults/test","default")
-os.rename = function(a,b)
-    if b == root.."/userfix.json" then return nil end
-    return rename(a,b)
-end
+shell("mv defaults/test defaults/hidden")
 assert(not u.change{action="defaults"})
-os.rename = rename
+shell("mv defaults/hidden defaults/test")
 assert(read("userfix_files/all/test")=="b")
 assert(u.seed())
 assert(read("userfix_files/all/test")=="b")
@@ -151,19 +132,15 @@ GetApplyFixStatus(1)
 assert(json.decode(GetFixLaunchOptions(1)).launchOptions=="TEST=1 %command% -foo")
 current="TEST=1 %command% -foo"
 assert(json.decode(UnFixGame(1)).launchOptions=="-foo")
-os.rename=function(a,b)
-    if b==root.."/game/test" then return nil end
-    return rename(a,b)
-end
+shell("mkdir game/test.dir && mv game/test game/test.dir/original && mkdir game/test")
 ApplySpaceFix(1)
-os.rename=rename
+shell("rmdir game/test && mv game/test.dir/original game/test")
 local called=false
 host.on_tick(2,{set_launch_options=function() called=true end})
 assert(not called and health(1)=="file")
 print("RPC checks passed")
 
 -- A release change updates the bundled copy, never a user's own copy.
-os.rename = rename
 u.set_data_root(root.."/upgrade")
 local function bundled(bytes)
     write("defaults/fix.so",bytes)
@@ -182,12 +159,9 @@ assert(u.change{action="upload",slot="spacewar",name="fix.so",data="YQ=="})
 assert(u.change{action="upload",slot="all",name="extra",data="Yg=="})
 assert(u.change{action="clear",slot="luatools",name="fix.so"})
 bundled("b")
-os.rename=function(a,b)
-    if b==root.."/upgrade/userfix.json" then return nil end
-    return rename(a,b)
-end
+shell("mkdir upgrade/userfix_files/all/unexpected")
 assert(not u.seed())
-os.rename=rename
+shell("rmdir upgrade/userfix_files/all/unexpected")
 assert(saved("all")=="a")
 assert(u.seed() and u.seed())
 assert(saved("all")=="b" and saved("spacewar")=="a")

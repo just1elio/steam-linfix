@@ -14,6 +14,19 @@ by Elio · [🇸🇦 العربية](README.ar.md)
 |---|---|
 | ![The Steam LinFix tile in the Fixes Menu](docs/menu.png) | ![The Steam LinFix settings page](docs/settings.png) |
 
+## 🪶 Lightweight and Built with Rust
+
+Rust powers the installer, updater, file backups and launch options. Lua connects the engine to Lumen, and JavaScript displays the settings inside Steam.
+
+| v1.1.0 on Linux x86_64 | Measurement |
+|---|---:|
+| Installer download | 371 KiB |
+| Extracted Rust executable | 665 KiB |
+| Start the engine and merge one launch command | 0.69 ms |
+| Peak memory during that test | 2.9 MiB |
+
+The time is the median of 31 runs after one warm-up. Peak RSS covers the Rust process. These measurements exclude Steam, the graphical interface and network downloads. [Benchmark source](installer/examples/measure.rs)
+
 ## 🌐 fix.so and online play
 
 On Linux, Spacewar Simulation or an Online Fix can fail to connect when the game uses a different AppID from its own. I made Steam LinFix to add `fix.so` to your games to help with this issue.
@@ -56,7 +69,7 @@ Check their page for the current command. Start Steam once and make sure the Fix
 
 You can delete the archive and installer after installation. Keep the installer if you’d like to reuse it for updates and repairs, even after a new release comes out.
 
-Downloads require Python 3. Without it, **Install** uses the bundled version and **Update** is unavailable.
+The installer includes the compiled engine. You don’t need Rust or Python to run it. It uses `kdialog` or `zenity` for dialogs and `curl` for downloads. Older v1.0.x installers still need Python 3 to fetch updates.
 
 ### 🔧 Double-clicking doesn’t work?
 
@@ -88,7 +101,9 @@ Open **Steam LinFix** in the Fixes Menu to change your settings.
 - Turn on **Separate settings for each fix** to configure LuaTools Fixes and Spacewar independently.
 - Turn off **Add with fixes** to apply fixes without the extras and keep your settings.
 
-If you installed directly from the repository with `bash install.sh`, the source code does not include `fix.so`. Select it with **Add file…**, enter the following line in **Launch Options** and press **Save**.
+To build from source, install Rust 1.89 or newer and Cargo. Run `bash build.sh` to create both packages in `dist/`, or `bash install.sh` to install directly. After building, run `cargo run --release --locked --manifest-path installer/Cargo.toml --example measure` to repeat the benchmark.
+
+The repository does not include `fix.so`. Put it in `defaults/fix.so` before building or add it after installation. Select it with **Add file…**, enter the following line in **Launch Options** and press **Save**.
 
 ```
 LD_AUDIT=./fix.so %command%

@@ -29,6 +29,12 @@ Ctrl+H
 ~/.local/share/fixextras/backend/main.lua
 ```
 
+إذا برنامج فك الضغط شال صلاحية التشغيل من محرّك Rust، رجّعها بهالأمر.
+
+```bash
+chmod +x ~/.local/share/fixextras/defaults/linfix
+```
+
 4. انسخ هذا الملف احتياط، ثم افتح الأصلي بمحرر نصوص:
 
 ```

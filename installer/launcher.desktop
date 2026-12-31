@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Install Steam LinFix
+Icon=system-software-install
+Terminal=false
+Exec=sh -c "d=\\$(mktemp -d) && sed -n 's/^#P //p' \\"\\$0\\" | base64 -d | tar -xz -C \\"\\$d\\" && bash \\"\\$d/installer/setup.sh\\"; rm -rf \\"\\$d\\"" %k

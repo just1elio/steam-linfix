@@ -1,0 +1,26 @@
+[package]
+name = "steam-linfix"
+version = "1.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "AGPL-3.0-only"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+tempfile = "3"
+semver = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[dev-dependencies]
+libc = "0.2"

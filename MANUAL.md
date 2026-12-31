@@ -14,6 +14,12 @@ For those who prefer not to run an installer. Same requirements as in the [READM
 
    Keep the folder name.
 
+If your archive tool removed the Rust engine’s executable permission, restore it with this command.
+
+```bash
+chmod +x ~/.local/share/fixextras/defaults/linfix
+```
+
 4. Make a copy of this file, then open the original in a text editor:
 
    ```

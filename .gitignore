@@ -4,3 +4,7 @@ data/
 *.backup
 defaults/
 dist/
+
+.rust-local/
+installer/target/
+.check.*/
